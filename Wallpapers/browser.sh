@@ -1,33 +1,34 @@
 #!/bin/bash
 
-## COLOURS
+# ---- Colors ----
 
-greenColour="\e[0;32m"
-endColour="\033[0m\e[0m"
-redColour="\e[0;31m"
-blueColour="\e[0;34m"
-yellowColour="\e[0;33m"
-purpleColour="\e[0;35m"
-turquoiseColour="\e[0;36m"
-grayColour="\e[0;37m"
+greenColor="\e[0;32m"
+endColor="\033[0m\e[0m"
+redColor="\e[0;31m"
+blueColor="\e[0;34m"
+yellowColor="\e[0;33m"
+purpleColor="\e[0;35m"
+turquoiseColor="\e[0;36m"
+grayColor="\e[0;37m"
 
-## BOLD COLOURS
 
-BgreenColour="\e[1;32m"
-BendColour="\033[0m\e[0m"
-BredColour="\e[1;31m"
-BblueColour="\e[1;34m"
-ByellowColour="\e[1;33m"
-BpurpleColour="\e[1;35m"
-BturquoiseColour="\e[1;36m"
-BgrayColour="\e[1;37m"
+BgreenColor="\e[1;32m"
+BendColor="\033[0m\e[0m"
+BredColor="\e[1;31m"
+BblueColor="\e[1;34m"
+ByellowColor="\e[1;33m"
+BpurpleColor="\e[1;35m"
+BturquoiseColor="\e[1;36m"
+BgrayColor="\e[1;37m"
+
+# ---- Colors ----
 
 route="$(pwd)"
 folder="$route/WP"
 jpg_count=0
 
 function ctrl_c(){
-  echo -e "\n\n${BredColour}[!] Exit...${endColour}"
+  echo -e "\n\n${BredColor}[!] Exit...${endColor}"
   tput cnorm && exit 1
 }
 
@@ -45,15 +46,15 @@ function jpgCount(){
 }
 
 function banner(){
-  echo -e "${purpleColour}"
+  echo -e "${purpleColor}"
   echo -e " ░▒▓███████▓▒░▒▓███████▓▒░░▒▓████████▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░░▒▓██████▓▒░░▒▓█▓▒░      ░▒▓█▓▒░   "     
   echo -e "░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░      ░▒▓█▓▒░   "      
-  echo -e "░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░      ░▒▓█▓▒░  ${endColour}${BredColour}[ By Sn0wBaall ]${endColour}"
-  echo -e "${purpleColour} ░▒▓██████▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓████████▓▒░▒▓█▓▒░      ░▒▓█▓▒░   "     
+  echo -e "░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░      ░▒▓█▓▒░  ${endColor}${BredColor}[ By Sn0wBaall ]${endColor}"
+  echo -e "${purpleColor} ░▒▓██████▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓████████▓▒░▒▓█▓▒░      ░▒▓█▓▒░   "     
   echo -e "       ░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░      ░▒▓█▓▒░        "
   echo -e "       ░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░      ░▒▓█▓▒░        "
   echo -e "░▒▓███████▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓████████▓▒░░▒▓█████████████▓▒░ ░▒▓█████████████▓▒░░▒▓█▓▒░░▒▓█▓▒░▒▓████████▓▒░▒▓████████▓▒░ "
-  echo -e "${endColour}\n"
+  echo -e "${endColor}\n"
                                                                                                                         
 }
 
@@ -61,13 +62,13 @@ function menu(){
   while true;do
     clear
     banner
-    echo -e "${BgreenColour}[+]${endColour}${grayColour} You have ${endColour}${BpurpleColour}$(jpgCount)${endColour}${grayColour} wallpapers${endColour}\n"
-    echo -e "${BgreenColour}[~]${endColour}${grayColour} What do you want to see?${endColour}"
-    echo -e "\t${BpurpleColour}[A]${endColour}${purpleColour}ll${endColour}${grayColour} wallpapers${endColour}"
-    echo -e "\t${BblueColour}[S]${endColour}${blueColour}pecific${endColour}${grayColour} wallpaper${endColour}"
-    echo -e "\t${BgreenColour}[R]${endColour}${greenColour}ange${endColour}${grayColour} of wallpapers${endColour}"
-    echo -e "\t${BredColour}[e]${endColour}${redColour}xit${endColour}\n" 
-    echo -ne "${BgrayColour}[${endColour}${yellowColour} SN0WWALL${endColour}${BgrayColour} ]${endColour}${grayColour}:${endColour}${BgrayColour}\$${endColour} "
+    echo -e "${BgreenColor}[+]${endColor}${grayColor} You have ${endColor}${BpurpleColor}$(jpgCount)${endColor}${grayColor} wallpapers${endColor}\n"
+    echo -e "${BgreenColor}[~]${endColor}${grayColor} What do you want to see?${endColor}"
+    echo -e "\t${BpurpleColor}[A]${endColor}${purpleColor}ll${endColor}${grayColor} wallpapers${endColor}"
+    echo -e "\t${BblueColor}[S]${endColor}${blueColor}pecific${endColor}${grayColor} wallpaper${endColor}"
+    echo -e "\t${BgreenColor}[R]${endColor}${greenColor}ange${endColor}${grayColor} of wallpapers${endColor}"
+    echo -e "\t${BredColor}[e]${endColor}${redColor}xit${endColor}\n" 
+    echo -ne "${BgrayColor}[${endColor}${yellowColor} SN0WWALL${endColor}${BgrayColor} ]${endColor}${grayColor}:${endColor}${BgrayColor}\$${endColor} "
     read -r option
     case "$option" in
       [A]) all;;
@@ -79,12 +80,12 @@ function menu(){
 }
 
 function all(){
-  echo -e "${BgreenColour}[+]${endColour}${grayColour} Showing all wallpapers${endColour}"
+  echo -e "${BgreenColor}[+]${endColor}${grayColor} Showing all wallpapers${endColor}"
   sleep 1
   tput civis
   for file in $(ls -v $folder/wall-*.jpg);do
     wallpaper=$(echo -e $file | sed 's/\// /g' | awk '{print $NF}')
-    echo -e "${BgrayColour}[${endColour}${yellowColour} Showing${endColour}${BpurpleColour} $wallpaper${endColour}${BgrayColour} ]${endColour}"
+    echo -e "${BgrayColor}[${endColor}${yellowColor} Showing${endColor}${BpurpleColor} $wallpaper${endColor}${BgrayColor} ]${endColor}"
     sleep 0.5
     kitten icat "$file"
   done
@@ -93,8 +94,8 @@ function all(){
 
 function specific(){
   while true;do
-    echo -e "${greenColour}┌${endColour}${BgrayColour}[${endColour}${yellowColour} type${endColour}${ByellowColour} \"M\"${endColour}${yellowColour} to return to the menu${endColour}${BgrayColour} ]${endColour}"
-    echo -ne "${greenColour}└${endColour}${BgrayColour}[${endColour}${BpurpleColour} 01-$(jpgCount)${endColour}${BgrayColour} ]${endColour}${grayColour}:${endColour}${BgrayColour}\$${endColour} " && read -r num
+    echo -e "${greenColor}┌${endColor}${BgrayColor}[${endColor}${yellowColor} type${endColor}${ByellowColor} \"M\"${endColor}${yellowColor} to return to the menu${endColor}${BgrayColor} ]${endColor}"
+    echo -ne "${greenColor}└${endColor}${BgrayColor}[${endColor}${BpurpleColor} 01-$(jpgCount)${endColor}${BgrayColor} ]${endColor}${grayColor}:${endColor}${BgrayColor}\$${endColor} " && read -r num
     if [ "$num" == "M" ];then
       menu
     fi
@@ -105,8 +106,8 @@ function specific(){
 
 function range(){
   while true;do
-    echo -e "${greenColour}┌${endColour}${BgrayColour}[${endColour}${yellowColour} type${endColour}${ByellowColour} \"M\"${endColour}${yellowColour} to return to the menu${endColour}${BgrayColour} ]${endColour}"
-    echo -ne "${greenColour}└${endColour}${BgrayColour}[${endColour}${yellowColour} Specify a range${endColour}${BpurpleColour} 01-$(jpgCount)${endColour}${BgrayColour} ]${endColour}${grayColour}:${endColour}${BgrayColour}\$${endColour} " && read num1 num2
+    echo -e "${greenColor}┌${endColor}${BgrayColor}[${endColor}${yellowColor} type${endColor}${ByellowColor} \"M\"${endColor}${yellowColor} to return to the menu${endColor}${BgrayColor} ]${endColor}"
+    echo -ne "${greenColor}└${endColor}${BgrayColor}[${endColor}${yellowColor} Specify a range${endColor}${BpurpleColor} 01-$(jpgCount)${endColor}${BgrayColor} ]${endColor}${grayColor}:${endColor}${BgrayColor}\$${endColor} " && read num1 num2
     if [ "$num1" == "M" ];then
       menu
     fi 
@@ -115,7 +116,7 @@ function range(){
       num=$(echo $i | awk '{printf "%02d", $1}')
       file="$folder/wall-$num.jpg"
       wallpaper=$(echo -e $file | sed 's/\// /g' | awk '{print $NF}')
-      echo -e "${BgrayColour}[${endColour}${yellowColour} Showing${endColour}${BpurpleColour} $wallpaper${endColour}${BgrayColour} ]${endColour}"
+      echo -e "${BgrayColor}[${endColor}${yellowColor} Showing${endColor}${BpurpleColor} $wallpaper${endColor}${BgrayColor} ]${endColor}"
       sleep 0.5
       kitty icat $file
       tput cnorm
