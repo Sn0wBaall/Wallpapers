@@ -23,31 +23,82 @@ BgrayColor="\e[1;37m"
 
 # ---- Colors ----
 
-route=$(pwd)
-user=$(whoami)
+current_dir=$(pwd)
+desktop="$HOME/Desktop"
 
-if [ ! -d /home/$user/Desktop ];then
-  echo -e "\n${BredColor}[!]${endColor}${grayColor} You dont have a Desktop directory${endColor}"
-  sleep 1
-  echo -e "${ByellowColor}[+]${endColor}${grayColor} Creating a Desktop directory${endColor}"
-  mkdir /home/$user/Desktop
-  sleep 0.5
-  echo -e "${BgreenColor}[+]${endColor}${grayColor} Desktop directory has been created${endColor}"
-  echo -e "\n${ByellowColor}[!]${endColor}${grayColor} Please execute${endColor}${BpurpleColor} ./setup.sh${endColor}${grayColor} again${endColor}"
-else
-  if [ $(which kitty) ];then
-cp -r $route/Wallpapers /home/$user/Desktop/
-echo -e "\n${BgreenColor}[+]${endColor}${grayColor} All wallpapers are in${endColor}${BpurpleColor} /home/$user/Desktop/Wallpapers${endColor}"
+function BANNER(){
+  echo -e "${BgreenColor}"
+  cat << "EOF"
+  ______              __                         
+ /      \            |  \                        
+|  $$$$$$\  ______  _| $$_    __    __   ______  
+| $$__\$$ /      \|   $$ \  |  \  |  \ /      \ 
+ \$$    \ |  $$$$$$\\$$$$$$  | $$  | $$|  $$$$$$\
+ _\$$$$$$\| $$    $$ | $$ __ | $$  | $$| $$  | $$
+|  \__| $$| $$$$$$$$ | $$|  \| $$__/ $$| $$__/ $$
+ \$$    $$ \$$     \  \$$  $$ \$$    $$| $$    $$
+  \$$$$$$   \$$$$$$$   \$$$$   \$$$$$$ | $$$$$$$ 
+                                       | $$      
+                                       | $$      
+                                        \$$      
+EOF
+echo -e "${endColor}"
+}
+  
+
+function ctrl_c(){
+  echo -e "\n\n${BredColor}[!] Exit...${endColor}"
+  exit 1
+}
+
+trap ctrl_c SIGINT
+
+install_kitty(){
+  echo -e "\n${ByellowColor}[!]${endColor}${grayColor} Detecting OS...${endColor}"
+
+  if command -v apt &>/dev/null;then
+    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Debian/Ubuntu-based${endColor} system detectd${endColor}"
+    sudo apt update && sudo apt install kitty -y
+  elif command -v pacman &>/dev/null;then
+    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Arch Linux-based${endColor} system detectd${endColor}"
+    sudo pacman -S --noconfirm kitty
+  elif command -v dnf &>/dev/null;then
+    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Fedora/RHEL-based${endColor} system detectd${endColor}"
+    sudo dnf install kitty -y
   else
-    clear
-    echo -e "\n${ByellowColor}[!]${endColor}${grayColor} You don't have kitty${endColor}\n"
-    echo -ne "${BgreenColor}[+]${endColor}${grayColor} Please enter your root password to install it${endColor}${turquoiseColor} --> ${endColor}"
-    read -s passwd
-    echo -e ""
-    echo -e "${ByellowColor}[!]${endColor}${grayColor} installing kitty${endColor}\n"
-    echo "$passwd" | sudo -S apt install kitty -y >/dev/null 2>/dev/null
-    echo -e "${BgreenColor}[+]${endColor}${grayColor} Kitty is already installed!!!${endColor}"
-    sleep 2
-    ./setup.sh
+    echo -e "\n${BredColor}[x]${endColor}${grayColor} No compatible package manager found${endColor}"
+    echo -e "${BblueColor}[i]${endColor}${BgrayColor} Please install${endColor}${BpurpleColor} kitty${endColor}${grayColor} manually${endColor}"
+    exit 1
+  fi
+}
+
+clear
+BANNER
+
+if  [ ! -d "$desktop" ];then
+  echo -e "\n${ByellowColor}[!]${endColor}${grayColor} Desktop directory not found${endColor}"
+  mkdir -p "$desktop"
+  echo -e "${BgreenColor}[+]${endColor}${grayColor} Desktop directory created successfully${endColor}"
+fi
+
+if command -v kitty &>/dev/null;then
+  if [ -d "$current_dir/Wallpapers" ];then
+    cp -r "$current_dir/Wallpapers" "$desktop/"
+    echo -e "\n${BgreenColor}[+]${endColor}${grayColor} Wallpapers copied to${endColor}${BturquoiseColor} ==>${endColor}${BpurpleColor} $desktop/Wallpapers${endColor}"
+  else
+    echo -e "\n${BredColor}[!]${endColor}${grayColor} Wallpapers directory not found in current directory${endColor}"
+  fi
+
+else
+  echo -e "\n${ByellowColor}[x]${endColor}${grayColor} Kitty is not installed${endColor}"
+  install_kitty
+
+  if [ $? -eq 0 ];then
+    echo -e "\n${BgreenColor}[+]${endColor}${grayColor} kitty installed successfully${endColor}"
+    sleep 1
+    exec bash "$0"
+  else
+    echo -e "\n${BredColor}[x]${endColor}${grayColor} Installation failed${endColor}"
+    exit 1
   fi
 fi
