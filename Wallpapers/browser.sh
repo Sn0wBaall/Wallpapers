@@ -1,4 +1,5 @@
 #!/bin/bash
+shopt -s nullglob
 
 # ---- Colors ----
 
@@ -83,8 +84,8 @@ function all(){
   echo -e "${BgreenColor}[+]${endColor}${grayColor} Showing all wallpapers${endColor}"
   sleep 1
   tput civis
-  for file in $(ls -v $folder/wall-*.jpg);do
-    wallpaper=$(echo -e $file | sed 's/\// /g' | awk '{print $NF}')
+  for file in "$folder"/wall-*.jpg;do
+    wallpaper=$(basename "$file")
     echo -e "${BgrayColor}[${endColor}${yellowColor} Showing${endColor}${BpurpleColor} $wallpaper${endColor}${BgrayColor} ]${endColor}"
     sleep 0.5
     kitten icat "$file"
@@ -99,8 +100,13 @@ function specific(){
     if [ "$num" == "M" ];then
       menu
     fi
-      num=$(printf %02d "$num")
-      kitten icat $folder/wall-$num.jpg 2>/dev/null
+    if ! [[ "$num" =~ ^[0-9]+$ ]]; then
+      echo -e "${BredColor}[x]${endColor}${grayColor} Invalid input${endColor}"
+      sleep 1
+      continue
+    fi
+    num=$(printf "%02d" "$num")
+    kitten icat "$folder/wall-$num.jpg" 2>/dev/null
   done
 }
 
@@ -110,17 +116,27 @@ function range(){
     echo -ne "${greenColor}└${endColor}${BgrayColor}[${endColor}${yellowColor} Specify a range${endColor}${BpurpleColor} 01-$(jpgCount)${endColor}${BgrayColor} ]${endColor}${grayColor}:${endColor}${BgrayColor}\$${endColor} " && read num1 num2
     if [ "$num1" == "M" ];then
       menu
-    fi 
-    for ((i = $num1; i <= $num2; i++));do
-      tput civis
-      num=$(echo $i | awk '{printf "%02d", $1}')
+    fi
+    if ! [[ "$num1" =~ ^[0-9]+$ ]] || ! [[ "$num2" =~ ^[0-9]+$ ]]; then
+      echo -e "${BredColor}[x]${endColor}${grayColor} Invalid input${endColor}"
+      sleep 1
+      continue
+    fi
+    if [ "$num1" -gt "$num2" ]; then
+      echo -e "${BredColor}[x]${endColor}${grayColor} Start must be less than or equal to end${endColor}"
+      sleep 1
+      continue
+    fi
+    tput civis
+    for ((i = num1; i <= num2; i++));do
+      num=$(printf "%02d" "$i")
       file="$folder/wall-$num.jpg"
-      wallpaper=$(echo -e $file | sed 's/\// /g' | awk '{print $NF}')
+      wallpaper=$(basename "$file")
       echo -e "${BgrayColor}[${endColor}${yellowColor} Showing${endColor}${BpurpleColor} $wallpaper${endColor}${BgrayColor} ]${endColor}"
       sleep 0.5
-      kitty icat $file
-      tput cnorm
+      kitty icat "$file"
     done
+    tput cnorm
   done
 }
 

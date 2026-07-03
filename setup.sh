@@ -13,7 +13,6 @@ grayColor="\e[0;37m"
 
 
 BgreenColor="\e[1;32m"
-BendColor="\033[0m\e[0m"
 BredColor="\e[1;31m"
 BblueColor="\e[1;34m"
 ByellowColor="\e[1;33m"
@@ -57,13 +56,13 @@ install_kitty(){
   echo -e "\n${ByellowColor}[!]${endColor}${grayColor} Detecting OS...${endColor}"
 
   if command -v apt &>/dev/null;then
-    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Debian/Ubuntu-based${endColor} system detectd${endColor}"
+    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Debian/Ubuntu-based${endColor} system detected${endColor}"
     sudo apt update && sudo apt install kitty -y
   elif command -v pacman &>/dev/null;then
-    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Arch Linux-based${endColor} system detectd${endColor}"
+    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Arch Linux-based${endColor} system detected${endColor}"
     sudo pacman -S --noconfirm kitty
   elif command -v dnf &>/dev/null;then
-    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Fedora/RHEL-based${endColor} system detectd${endColor}"
+    echo -e "${BblueColor}[i]${endColor}${BpurpleColor} Fedora/RHEL-based${endColor} system detected${endColor}"
     sudo dnf install kitty -y
   else
     echo -e "\n${BredColor}[x]${endColor}${grayColor} No compatible package manager found${endColor}"
@@ -83,7 +82,7 @@ fi
 
 if command -v kitty &>/dev/null;then
   if [ -d "$current_dir/Wallpapers" ];then
-    cp -r "$current_dir/Wallpapers" "$desktop/"
+    cp -r "$current_dir/Wallpapers" "$desktop/" || { echo -e "\n${BredColor}[x]${endColor}${grayColor} Failed to copy wallpapers${endColor}"; exit 1; }
     echo -e "\n${BgreenColor}[+]${endColor}${grayColor} Wallpapers copied to${endColor}${BturquoiseColor} ==>${endColor}${BpurpleColor} $desktop/Wallpapers${endColor}"
   else
     echo -e "\n${BredColor}[!]${endColor}${grayColor} Wallpapers directory not found in current directory${endColor}"
