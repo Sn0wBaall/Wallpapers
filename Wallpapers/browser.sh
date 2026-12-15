@@ -14,7 +14,6 @@ grayColor="\e[0;37m"
 
 
 BgreenColor="\e[1;32m"
-BendColor="\033[0m\e[0m"
 BredColor="\e[1;31m"
 BblueColor="\e[1;34m"
 ByellowColor="\e[1;33m"
@@ -26,7 +25,6 @@ BgrayColor="\e[1;37m"
 
 route="$(pwd)"
 folder="$route/WP"
-jpg_count=0
 
 function ctrl_c(){
   echo -e "\n\n${BredColor}[!] Exit...${endColor}"
@@ -36,14 +34,25 @@ function ctrl_c(){
 trap ctrl_c SIGINT
 
 
-function jpgCount(){
-  for file in "$folder"/*.jpg;do
+function wallpaperCount(){
+  local count=0 file
+  for file in "$folder"/wall-*.{jpg,gif};do
     if  [ -f "$file" ];then
-      let jpg_count+=1
+      let count+=1
     fi
   done
 
-  echo -e "$jpg_count"
+  echo "$count"
+}
+
+function showWallpaper(){
+  local file
+  for file in "$@";do
+    [ -f "$file" ] || continue
+    echo -e "${BgrayColor}[${endColor}${yellowColor} Showing${endColor}${BpurpleColor} ${file##*/}${endColor}${BgrayColor} ]${endColor}"
+    sleep 0.5
+    kitten icat --stdin=no "$file"
+  done
 }
 
 function banner(){
@@ -63,7 +72,7 @@ function menu(){
   while true;do
     clear
     banner
-    echo -e "${BgreenColor}[+]${endColor}${grayColor} You have ${endColor}${BpurpleColor}$(jpgCount)${endColor}${grayColor} wallpapers${endColor}\n"
+    echo -e "${BgreenColor}[+]${endColor}${grayColor} You have ${endColor}${BpurpleColor}$(wallpaperCount)${endColor}${grayColor} wallpapers${endColor}\n"
     echo -e "${BgreenColor}[~]${endColor}${grayColor} What do you want to see?${endColor}"
     echo -e "\t${BpurpleColor}[A]${endColor}${purpleColor}ll${endColor}${grayColor} wallpapers${endColor}"
     echo -e "\t${BblueColor}[S]${endColor}${blueColor}pecific${endColor}${grayColor} wallpaper${endColor}"
@@ -84,19 +93,19 @@ function all(){
   echo -e "${BgreenColor}[+]${endColor}${grayColor} Showing all wallpapers${endColor}"
   sleep 1
   tput civis
-  for file in "$folder"/wall-*.jpg;do
-    wallpaper=$(basename "$file")
-    echo -e "${BgrayColor}[${endColor}${yellowColor} Showing${endColor}${BpurpleColor} $wallpaper${endColor}${BgrayColor} ]${endColor}"
-    sleep 0.5
-    kitten icat "$file"
-  done
+  local file files=("$folder"/wall-*.{jpg,gif})
+  if ((${#files[@]})); then
+    while IFS= read -r -d '' file; do
+      showWallpaper "$file"
+    done < <(printf '%s\0' "${files[@]}" | sort -zV)
+  fi
   tput cnorm
 }
 
 function specific(){
   while true;do
     echo -e "${greenColor}┌${endColor}${BgrayColor}[${endColor}${yellowColor} type${endColor}${ByellowColor} \"M\"${endColor}${yellowColor} to return to the menu${endColor}${BgrayColor} ]${endColor}"
-    echo -ne "${greenColor}└${endColor}${BgrayColor}[${endColor}${BpurpleColor} 01-$(jpgCount)${endColor}${BgrayColor} ]${endColor}${grayColor}:${endColor}${BgrayColor}\$${endColor} " && read -r num
+    echo -ne "${greenColor}└${endColor}${BgrayColor}[${endColor}${BpurpleColor} 01-$(wallpaperCount)${endColor}${BgrayColor} ]${endColor}${grayColor}:${endColor}${BgrayColor}\$${endColor} " && read -r num
     if [ "$num" == "M" ];then
       menu
     fi
@@ -105,15 +114,15 @@ function specific(){
       sleep 1
       continue
     fi
-    num=$(printf "%02d" "$num")
-    kitten icat "$folder/wall-$num.jpg" 2>/dev/null
+    num=$(printf "%02d" "$((10#$num))")
+    showWallpaper "$folder/wall-$num."{jpg,gif}
   done
 }
 
 function range(){
   while true;do
     echo -e "${greenColor}┌${endColor}${BgrayColor}[${endColor}${yellowColor} type${endColor}${ByellowColor} \"M\"${endColor}${yellowColor} to return to the menu${endColor}${BgrayColor} ]${endColor}"
-    echo -ne "${greenColor}└${endColor}${BgrayColor}[${endColor}${yellowColor} Specify a range${endColor}${BpurpleColor} 01-$(jpgCount)${endColor}${BgrayColor} ]${endColor}${grayColor}:${endColor}${BgrayColor}\$${endColor} " && read num1 num2
+    echo -ne "${greenColor}└${endColor}${BgrayColor}[${endColor}${yellowColor} Specify a range${endColor}${BpurpleColor} 01-$(wallpaperCount)${endColor}${BgrayColor} ]${endColor}${grayColor}:${endColor}${BgrayColor}\$${endColor} " && read num1 num2
     if [ "$num1" == "M" ];then
       menu
     fi
@@ -128,13 +137,9 @@ function range(){
       continue
     fi
     tput civis
-    for ((i = num1; i <= num2; i++));do
+    for ((i = 10#$num1; i <= 10#$num2; i++));do
       num=$(printf "%02d" "$i")
-      file="$folder/wall-$num.jpg"
-      wallpaper=$(basename "$file")
-      echo -e "${BgrayColor}[${endColor}${yellowColor} Showing${endColor}${BpurpleColor} $wallpaper${endColor}${BgrayColor} ]${endColor}"
-      sleep 0.5
-      kitty icat "$file"
+      showWallpaper "$folder/wall-$num."{jpg,gif}
     done
     tput cnorm
   done
